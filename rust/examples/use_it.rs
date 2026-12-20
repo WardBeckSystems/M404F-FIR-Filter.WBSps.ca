@@ -1,5 +1,5 @@
 // Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
-//! Cuts the lows below 1 kHz with a linear-phase high pass of the M404F FIR Filter, and reads the delay it adds.
+//! Cuts the lows below 1 kilohertz with a linear-phase high pass of the M404F FIR (Finite Impulse Response) Filter, and reads the delay it adds.
 
 use serde_json::json;
 use wbs_fir_filter::{BLOCK, M404F};
