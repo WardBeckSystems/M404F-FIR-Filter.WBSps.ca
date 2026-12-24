@@ -9,7 +9,7 @@
 
 import { importFile } from './M404F';
 
-export { m404f, importFile } from './M404F';
+export { makeFirFilterFace, importFile } from './M404F';
 
 /** True once the IMPORT keys are listened to. */
 let wired = false;

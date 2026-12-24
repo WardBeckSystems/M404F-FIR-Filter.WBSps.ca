@@ -20,14 +20,14 @@
 import type { InsertFace, Panel, Setting } from '../../src/modules/insert-rack';
 import { racks } from '../../src/audio/engine/racks';
 import { dotName } from '../../src/views/xtm/lib/dot-name';
-import { inY } from '../../src/modules/insert-kit';
+import { inRowHeight } from '../../src/modules/insert-kit';
 
 /** One module width and its centre, millimetres. */
 const WIDTH = 55.49, CENTRE = WIDTH / 2;
 /** The left and right columns. */
 const LEFT = 15, RIGHT = 41;
 /** The panel's top and bottom, millimetres, and the height of its IN row (the kit's, as on the M466 parts). */
-const PANEL_EDGES = { top: 196, bottom: 20 }, FOOT = inY(PANEL_EDGES);
+const PANEL_EDGES = { top: 196, bottom: 20 }, FOOT = inRowHeight(PANEL_EDGES);
 /** The key and the lamp of the bottom row: where the M466L / M466C / M466D have them (Compressor.WBSps.ca M466parts.ts). */
 const KEY = 16.5, LAMP = 39;
 
@@ -86,7 +86,7 @@ export function importFile(id: string): void {
 }
 
 /** Makes an M404F face with id `id`. Why: the FIR rack puts several. */
-export function m404f(id: string): InsertFace {
+export function makeFirFilterFace(id: string): InsertFace {
   return {
     id, label: 'FIR FILTER', groups: [], panel: PANEL,
     html: (settings: Record<string, Setting>) => {
