@@ -32,3 +32,5 @@ Profile `7D 00 00 13 01`. Resources: ResourceList, DeviceInfo, State.
 | `racks/m404f/pre_gain_db` | number |
 | `racks/m404f/running` | number |
 | `racks/m404f/taps` | number |
+
+A further copy of a rack module is `racks/<module>-<number>/...`, with the same parameters.

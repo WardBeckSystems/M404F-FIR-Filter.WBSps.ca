@@ -36,32 +36,24 @@
         {
           "path": "racks/m404f/beta",
           "kind": "number",
-          "min": -1000000000.0,
-          "max": 1000000000.0,
           "step": 0.0,
           "unit": ""
         },
         {
           "path": "racks/m404f/delay_ms",
           "kind": "number",
-          "min": -1000000000.0,
-          "max": 1000000000.0,
           "step": 0.0,
           "unit": ""
         },
         {
           "path": "racks/m404f/gain_db",
           "kind": "number",
-          "min": -1000000000.0,
-          "max": 1000000000.0,
           "step": 0.0,
           "unit": ""
         },
         {
           "path": "racks/m404f/hz",
           "kind": "number",
-          "min": -1000000000.0,
-          "max": 1000000000.0,
           "step": 0.0,
           "unit": ""
         },
@@ -72,8 +64,6 @@
         {
           "path": "racks/m404f/latency_ms",
           "kind": "number",
-          "min": -1000000000.0,
-          "max": 1000000000.0,
           "step": 0.0,
           "unit": ""
         },
@@ -116,16 +106,12 @@
         {
           "path": "racks/m404f/running",
           "kind": "number",
-          "min": -1000000000.0,
-          "max": 1000000000.0,
           "step": 0.0,
           "unit": ""
         },
         {
           "path": "racks/m404f/taps",
           "kind": "number",
-          "min": -1000000000.0,
-          "max": 1000000000.0,
           "step": 0.0,
           "unit": ""
         }
