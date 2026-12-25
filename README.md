@@ -7,8 +7,8 @@
 <!-- /made:top -->
 
 The **M404F FIR Filter** of the Ward-Beck XTM (PROCESSING → FILTERS, bucket 5; one module wide): any
-finite impulse response up to 16384 taps on a flow (1 … 64 channels), run by the
-[Ward-Beck Audio Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap). From the DSP Modules Audit of
+finite impulse response (FIR) up to 16384 taps on a flow (1 … 64 channels), run by the
+[Ward-Beck Audio Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap). From the DSP (Digital Signal Processing) Modules Audit of
 2026-12-13 (2026\|59), issue [XTM.WBSps.ca#143](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/143) (was FIR).
 
 It makes a linear-phase high pass or low pass, which turns no phase. It also runs your own coefficients, for example the
@@ -62,7 +62,7 @@ the file. More taps make a steeper cut and a longer delay. The screen shows only
 | β | the Kaiser window: 0 (sharp corner, ripple) … 14 (deep stop band) |
 | GAIN | −24 … +24 dB |
 | IMPORT | coefficients from a file: text (a number a line, or a row apart by spaces / commas; `#` a comment) or a WAV (its first channel; PCM 16 / 24 / 32 or float 32 / 64) |
-| IN | in / out (out: straight through, no latency) |
+| FIR | in / out (the `insert` setting; out: straight through, no latency) |
 
 Out flow `<source>.Filtered`.
 
@@ -124,6 +124,16 @@ curl -s localhost:8467/api/racks -d '{"id":"M404F","on":false}'   # out: straigh
 ```
 <!-- /made:api -->
 
+To load your own coefficients, send them in `settings`. The source then changes to import.
+
+```sh
+curl -s localhost:8467/api/racks -d '{"id":"M404F","settings":{"coefs":"0.25 0.5 0.25","name":"SMOOTH"}}'
+```
+
+- `coefs`: text. `wav`: a WAV (Waveform Audio File Format) file in base64. Use 1 to 16384 coefficients.
+- `type`: `lp`, `hp` or `import`. `hz`: 10 to 22000. `taps`: 15 to 16383. `beta`: 0 to 14. `gain_db`: −24 to 24.
+- A wrong value or an unknown key in `settings` changes no setting.
+
 ## Parameters
 
 <!-- made:params -->
@@ -158,21 +168,21 @@ Crate [`wbs-fir-filter`](https://github.com/WardBeckSystems/M404F-FIR-Filter.WBS
 | Public item | What it does |
 |---|---|
 | `fn parse_text(text: &str) -> Result<Vec<f64>, String>` | Gives the numbers of `text`: apart by spaces, tabs, commas, semicolons or lines; `#` or `;` to the end of a line is a comment. |
-| `fn parse_wav(b: &[u8]) -> Result<Vec<f64>, String>` | Gives the first channel of a WAV file as coefficients: PCM 16 / 24 / 32 bit (scaled to ±1) or float 32 / 64. |
-| `const MAX_TAPS: usize = 16384` | The most taps. |
+| `fn parse_wav(bytes: &[u8]) -> Result<Vec<f64>, String>` | Gives the first channel of a WAV file as coefficients: PCM (Pulse-Code Modulation) 16 / 24 / 32 bit (scaled to ±1) or float 32 / 64. |
+| `const MAXIMUM_TAPS: usize = 16384` | The most taps. |
 | `const BLOCK: usize = 256` | The block: the samples between two FFTs, and the latency of the convolution. |
 | `enum Kind` | What the coefficients come from. |
 | `fn word(self) -> &'static str` (`Kind`) | The settings word: lp, hp, import. |
-| `fn design(kind: Kind, hz: f64, taps: usize, beta: f64, rate: f64) -> Vec<f64>` | Gives a linear-phase windowed-sinc low or high pass: `taps` (odd) coefficients, cut-off `hz` (−6 dB) at `rate`, Kaiser window `beta`. |
+| `fn design(kind: Kind, corner_frequency: f64, taps: usize, beta: f64, rate: f64) -> Vec<f64>` | Gives a linear-phase windowed-sinc low or high pass: `taps` (odd) coefficients, cut-off `corner_frequency` (−6 decibels) at `rate`, Kaiser window `beta`. |
 | `struct M404F` | The M404F FIR Filter. |
-| `fn new() -> M404F` (`M404F`) | Makes a linear-phase low pass at 20 kHz, 255 taps, Kaiser β 8, IN. |
+| `fn new() -> M404F` (`M404F`) | Makes a linear-phase low pass at 20 kilohertz, 255 taps, Kaiser β 8, IN. |
 | `fn coefficients(&self) -> &[f64]` (`M404F`) | Gives the coefficients that run now (gain applied). |
-| `fn process(&mut self, rate: u32, chans: &mut [&mut [f32]])` (`M404F`) | Runs planar audio in place, BLOCK samples late (nothing while out: straight through, no latency). |
+| `fn process(&mut self, rate: u32, channels: &mut [&mut [f32]])` (`M404F`) | Runs planar audio in place, BLOCK samples late (nothing while out: straight through, no latency). |
 | `fn latency(&self) -> usize` (`M404F`) | Gives the latency the convolution adds, samples (one block). |
 | `fn group_delay(&self) -> usize` (`M404F`) | Gives the filter's own delay, samples: (taps − 1) / 2 for a designed (linear-phase) one, the peak of an imported one. |
-| `fn settings(&self) -> Value` (`M404F`) | Gives the settings: insert, type (lp / hp / import), hz, taps, beta, gain_db, name, the imported coefficients as `coefs` (text, only when the source is … |
-| `fn set(&mut self, c: &Map<String, Value>) -> Result<(), String>` (`M404F`) | Changes controls; nothing changes when one is wrong. |
-| `fn meters(&self) -> Value` (`M404F`) | Gives the meters: lamp (IN), taps running, latency (samples, ms), the filter's own delay (samples). |
+| `fn settings(&self) -> Value` (`M404F`) | Gives the settings: insert, type (lp / hp / import), `hz` (the corner in hertz), taps, beta, gain_db, name, the imported coefficients as `coefs` (text, only … |
+| `fn set(&mut self, changes: &Map<String, Value>) -> Result<(), String>` (`M404F`) | Changes controls; nothing changes when one is wrong. |
+| `fn meters(&self) -> Value` (`M404F`) | Gives the meters: lamp (IN), taps running, latency (samples, milliseconds), the filter's own delay (samples). |
 
 Insert id: `M404F`, in the list `MODULES` of [`wbs-inserts`](https://github.com/WardBeckSystems/Ward-Beck-Plugin-Core/tree/main/inserts). Each one has the same hooks there (`Dsp`): `process`, `settings`, `set`, `meters`. Its meters: `lamp`, `taps`, `latency`, `latency_ms`, `delay`, `delay_ms`.
 
@@ -181,7 +191,7 @@ Insert id: `M404F`, in the list `MODULES` of [`wbs-inserts`](https://github.com/
 | Export | File | What it is |
 |---|---|---|
 | `importFile(id)` | [web/M404F.ts](web/M404F.ts) | Opens a file picker for module `id` and sends the file's coefficients (text or WAV). |
-| `m404f(id)` | [web/M404F.ts](web/M404F.ts) | Makes an M404F face with id `id`. |
+| `makeFirFilterFace(id)` | [web/M404F.ts](web/M404F.ts) | Makes an M404F face with id `id`. |
 | `wireImport()` | [web/index.ts](web/index.ts) | Listens to every IMPORT key of the page (one listener). |
 
 The bucket shell of the XTM (`src/modules/insert-rack.ts`) draws the panel and puts `data-ir-mod="<id>"` and `data-ir-key="<setting>"` on each control. The settings on this face: `type`, `beta`, `hz`, `taps`, `gain_db`, `insert`.
@@ -202,7 +212,7 @@ wbs-fir-filter = { git = "https://github.com/WardBeckSystems/M404F-FIR-Filter.WB
 The example [rust/examples/use_it.rs](rust/examples/use_it.rs):
 
 ```rust
-//! Cuts the lows below 1 kHz with a linear-phase high pass of the M404F FIR Filter, and reads the delay it adds.
+//! Cuts the lows below 1 kilohertz with a linear-phase high pass of the M404F FIR (Finite Impulse Response) Filter, and reads the delay it adds.
 
 use serde_json::json;
 use wbs_fir_filter::{BLOCK, M404F};
@@ -240,7 +250,7 @@ npm install && npx vite
 - **As a face**: the XTM mounts this repo as `FIR-Filter.WBSps.ca/`. The face imports the parts that it shares (the module shell, the dot screens) from the `src/` of the XTM, so it runs inside the XTM or a page with that folder. The XTM uses it so (`src/views/filters-view.ts`):
 
   ```ts
-  import { m404f, wireImport } from '../../FIR-Filter.WBSps.ca/web';
+  import { makeFirFilterFace, wireImport } from '../../FIR-Filter.WBSps.ca/web';
   ```
 - **Licence**: Apache 2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)). Keep the notices. Ward-Beck Systems is a trademark; the licence does not cover the name.
 <!-- /made:reuse -->
@@ -260,6 +270,21 @@ node tools/module-test.mjs FIR-Filter.WBSps.ca
 <!-- /made:test -->
 
 [TEST.md](TEST.md) holds the test procedure and the link check.
+
+## Install
+
+The DSP is part of the Audio Tap (through Plugin-Core `inserts`), and the face is part of the XTM.
+
+1. Install the Audio Tap. See [Quick Start](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap#-quick-start).
+2. Open https://xtm.wbsps.ca on the same computer.
+
+To use the module in an audio program, build the plugin bundle (see [Reuse it](#reuse-it)).
+
+## MIDI 2.0
+
+The draft profile is in [midi/README.md](midi/README.md) and [midi/profile.json](midi/profile.json). It is one profile
+for the `racks` engine of the Tap, so it also lists the other inserts. The parameters of this module start with
+`racks/m404f/`. The tool `tools/midi2_profiles.py` of the WBSps.ca workspace writes these files. Do not edit them by hand.
 
 ## DSP
 
