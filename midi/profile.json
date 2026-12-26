@@ -36,26 +36,32 @@
         {
           "path": "racks/m404f/beta",
           "kind": "number",
-          "step": 0.0,
+          "min": 0.0,
+          "max": 14.0,
+          "step": 0.1,
           "unit": ""
         },
         {
           "path": "racks/m404f/delay_ms",
           "kind": "number",
           "step": 0.0,
-          "unit": ""
+          "unit": "ms"
         },
         {
           "path": "racks/m404f/gain_db",
           "kind": "number",
-          "step": 0.0,
-          "unit": ""
+          "min": -24.0,
+          "max": 24.0,
+          "step": 0.1,
+          "unit": "dB"
         },
         {
           "path": "racks/m404f/hz",
           "kind": "number",
-          "step": 0.0,
-          "unit": ""
+          "min": 10.0,
+          "max": 22000.0,
+          "step": 1.0,
+          "unit": "Hz"
         },
         {
           "path": "racks/m404f/insert",
@@ -65,7 +71,7 @@
           "path": "racks/m404f/latency_ms",
           "kind": "number",
           "step": 0.0,
-          "unit": ""
+          "unit": "ms"
         },
         {
           "path": "racks/m404f/on",
@@ -112,8 +118,19 @@
         {
           "path": "racks/m404f/taps",
           "kind": "number",
-          "step": 0.0,
+          "min": 15.0,
+          "max": 16383.0,
+          "step": 2.0,
           "unit": ""
+        },
+        {
+          "path": "racks/m404f/type",
+          "kind": "enum",
+          "options": [
+            "lp",
+            "hp",
+            "import"
+          ]
         }
       ]
     }
