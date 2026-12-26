@@ -2,6 +2,7 @@
   "views": [
     {"view": "filters", "tab": 5, "minModules": 1, "models": ["M404F"]}
   ],
+  "rust": {"crates": ["wbs-fir-filter"]},
   "api": [
     {"path": "/api/racks", "keys": ["modules", "racks"]}
   ]
