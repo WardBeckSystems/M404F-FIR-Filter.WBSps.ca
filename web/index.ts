@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The M404F FIR (Finite Impulse Response) Filter's face (M404F.ts). It stands in PROCESSING → FILTERS, rack 5 (user, 2026-12-13: "this should
+ * The M404F FIR (Finite Impulse Response) Filter's face (M404F.ts). It stands in FILTERS → FILTERS, rack 5 (user, 2026-12-13: "this should
  * be in the filters"); the XTM (Ward-Beck XTM console) shell's src/views/filters-view.ts assembles the rack.
  *
  * Why its own repository: every module its own repository, face and DSP (Digital Signal Processing) together (user,

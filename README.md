@@ -6,7 +6,7 @@
 | **M404F FIR Filter** | ANY FIR FILTER UP TO 16384 TAPS | [#filters-5](https://xtm.wbsps.ca/#filters-5) | new; from [M404](https://github.com/WardBeckSystems/MODULES.FILTERS.M404-Equalizer) | [wbs-fir-filter](https://github.com/WardBeckSystems/M404F-FIR-Filter.WBSps.ca/tree/main/rust/src) |
 <!-- /made:top -->
 
-The **M404F FIR Filter** of the Ward-Beck XTM (PROCESSING → FILTERS, bucket 5; one module wide): any
+The **M404F FIR Filter** of the Ward-Beck XTM (FILTERS → FILTERS, bucket 5; one module wide): any
 finite impulse response (FIR) up to 16384 taps on a flow (1 … 64 channels), run by the
 [Ward-Beck Audio Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap). From the DSP (Digital Signal Processing) Modules Audit of
 2026-12-13 (2026\|59), issue [XTM.WBSps.ca#143](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/143) (was FIR).
