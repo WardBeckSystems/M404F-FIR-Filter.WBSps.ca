@@ -344,6 +344,21 @@ impl M404F {
         Ok(())
     }
 
+    /// Gives each meter of `meters` by name, as a number (a flag 0 or 1; no reading: NaN, not a number), without
+    /// building JSON (JavaScript Object Notation).
+    ///
+    /// Why: a plugin reads the meters on its audio thread, which must not allocate (WBSps.ca-Site-building-tools#43).
+    pub fn read_meters(&self, visit: &mut dyn FnMut(&'static str, f32)) {
+        let milliseconds_of = |samples: usize| if self.rate > 0 { (samples as f64 * 1000.0 / self.rate as f64 * 100.0).round() / 100.0 } else { 0.0 };
+        let (latency, delay) = (self.latency(), self.group_delay());
+        visit("lamp", f32::from(u8::from(self.on)));
+        visit("taps", self.impulse_response.len() as f32);
+        visit("latency", latency as f32);
+        visit("latency_ms", milliseconds_of(latency) as f32);
+        visit("delay", delay as f32);
+        visit("delay_ms", milliseconds_of(delay) as f32);
+    }
+
     /// Gives the meters: lamp (IN), taps running, latency (samples, milliseconds), the filter's own delay (samples).
     /// Why: issue #143's "latency is reported"; the face's screen.
     pub fn meters(&self) -> Value {
@@ -493,5 +508,32 @@ mod tests {
         filter.process(48000, &mut [&mut output[..]]);
         assert_eq!(input, output);
         assert_eq!(filter.latency(), 0);
+    }
+
+    /// `read_meters` gives the same names and values as `meters`, before any audio and after a second of it.
+    #[test]
+    fn read_meters_gives_what_meters_gives() {
+        let mut module = M404F::new();
+        for round in 0..2 {
+            if round == 1 {
+                let mut left: Vec<f32> = (0..48_000).map(|sample_index| (sample_index as f32 * 0.13).sin() * 0.5).collect();
+                let mut right = left.clone();
+                for (left_block, right_block) in left.chunks_mut(256).zip(right.chunks_mut(256)) {
+                    module.process(48_000, &mut [left_block, right_block]);
+                }
+            }
+            let expected = module.meters();
+            let mut count = 0;
+            module.read_meters(&mut |name, value| {
+                count += 1;
+                let wanted = match &expected[name] {
+                    serde_json::Value::Bool(flag) => f32::from(u8::from(*flag)),
+                    serde_json::Value::Null => f32::NAN,
+                    number => number.as_f64().expect("a meter is a number or a flag") as f32,
+                };
+                assert!(value == wanted || (value.is_nan() && wanted.is_nan()), "{name}: {value} is not {wanted}");
+            });
+            assert_eq!(Some(count), expected.as_object().map(|meters| meters.len()));
+        }
     }
 }
