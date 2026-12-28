@@ -30,7 +30,8 @@
       "resources": [
         "ResourceList",
         "DeviceInfo",
-        "State"
+        "State",
+        "X-Blocks"
       ],
       "parameters": [
         {
@@ -131,6 +132,200 @@
             "hp",
             "import"
           ]
+        }
+      ],
+      "blocks": [
+        {
+          "name": "M404F/input",
+          "label": "RECEIVER",
+          "role": "input",
+          "parameters": []
+        },
+        {
+          "name": "M404F/rack",
+          "label": "RACK ON",
+          "role": "switch",
+          "parameters": [
+            "racks/m404f/on"
+          ]
+        },
+        {
+          "name": "M404F/pre",
+          "label": "PRE GAIN AND DRIVE",
+          "role": "gain",
+          "parameters": [
+            "racks/m404f/pre_gain_db",
+            "racks/m404f/pre_drive"
+          ]
+        },
+        {
+          "name": "M404F/in",
+          "label": "IN",
+          "role": "switch",
+          "parameters": [
+            "racks/m404f/insert"
+          ]
+        },
+        {
+          "name": "M404F/designer",
+          "label": "COEFFICIENT SOURCE",
+          "role": "control",
+          "parameters": [
+            "racks/m404f/hz",
+            "racks/m404f/taps",
+            "racks/m404f/beta"
+          ]
+        },
+        {
+          "name": "M404F/coefficient_gain",
+          "label": "COEFFICIENT GAIN",
+          "role": "gain",
+          "parameters": [
+            "racks/m404f/gain_db"
+          ]
+        },
+        {
+          "name": "M404F/partitions",
+          "label": "RESPONSE PARTITIONS",
+          "role": "store",
+          "parameters": []
+        },
+        {
+          "name": "M404F/frame",
+          "label": "INPUT BLOCKS",
+          "role": "delay",
+          "parameters": []
+        },
+        {
+          "name": "M404F/forward",
+          "label": "FFT 512",
+          "role": "processor",
+          "parameters": []
+        },
+        {
+          "name": "M404F/line",
+          "label": "SPECTRUM DELAY LINE",
+          "role": "delay",
+          "parameters": []
+        },
+        {
+          "name": "M404F/accumulate",
+          "label": "MULTIPLY AND SUM",
+          "role": "mixer",
+          "parameters": []
+        },
+        {
+          "name": "M404F/inverse",
+          "label": "INVERSE FFT",
+          "role": "processor",
+          "parameters": []
+        },
+        {
+          "name": "M404F/report",
+          "label": "DELAY SCREEN",
+          "role": "meter",
+          "parameters": [
+            "racks/m404f/running",
+            "racks/m404f/latency_ms",
+            "racks/m404f/delay_ms"
+          ]
+        },
+        {
+          "name": "M404F/post",
+          "label": "DRIVE OUT AND TRIM",
+          "role": "gain",
+          "parameters": [
+            "racks/m404f/out_drive",
+            "racks/m404f/out_db"
+          ]
+        },
+        {
+          "name": "M404F/output",
+          "label": "FILTERED FLOW",
+          "role": "output",
+          "parameters": []
+        }
+      ],
+      "connections": [
+        {
+          "source": "M404F/input",
+          "destination": "M404F/rack",
+          "control": false
+        },
+        {
+          "source": "M404F/rack",
+          "destination": "M404F/pre",
+          "control": false
+        },
+        {
+          "source": "M404F/pre",
+          "destination": "M404F/in",
+          "control": false
+        },
+        {
+          "source": "M404F/in",
+          "destination": "M404F/frame",
+          "control": false
+        },
+        {
+          "source": "M404F/frame",
+          "destination": "M404F/forward",
+          "control": false
+        },
+        {
+          "source": "M404F/forward",
+          "destination": "M404F/line",
+          "control": false
+        },
+        {
+          "source": "M404F/line",
+          "destination": "M404F/accumulate",
+          "control": false
+        },
+        {
+          "source": "M404F/accumulate",
+          "destination": "M404F/inverse",
+          "control": false
+        },
+        {
+          "source": "M404F/inverse",
+          "destination": "M404F/post",
+          "control": false
+        },
+        {
+          "source": "M404F/post",
+          "destination": "M404F/output",
+          "control": false
+        },
+        {
+          "source": "M404F/rack",
+          "destination": "M404F/output",
+          "control": false
+        },
+        {
+          "source": "M404F/in",
+          "destination": "M404F/post",
+          "control": false
+        },
+        {
+          "source": "M404F/designer",
+          "destination": "M404F/coefficient_gain",
+          "control": true
+        },
+        {
+          "source": "M404F/coefficient_gain",
+          "destination": "M404F/partitions",
+          "control": true
+        },
+        {
+          "source": "M404F/coefficient_gain",
+          "destination": "M404F/report",
+          "control": true
+        },
+        {
+          "source": "M404F/partitions",
+          "destination": "M404F/accumulate",
+          "control": true
         }
       ]
     }

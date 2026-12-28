@@ -1,5 +1,49 @@
 # M404F-FIR-Filter.WBSps.ca
 
+<!-- made:blocks -->
+## Block diagrams
+
+Solid lines: audio or data. Dotted lines: side chain or control. What each block does: [BLOCKS.md](BLOCKS.md).
+
+### M404F FIR Filter
+
+```mermaid
+flowchart LR
+    M404F__input(["RECEIVER"])
+    M404F__rack{{"RACK ON"}}
+    M404F__pre[/"PRE GAIN AND DRIVE"\]
+    M404F__in{{"IN"}}
+    M404F__designer[["COEFFICIENT SOURCE"]]
+    M404F__coefficient_gain[/"COEFFICIENT GAIN"\]
+    M404F__partitions[("RESPONSE PARTITIONS")]
+    M404F__frame["INPUT BLOCKS"]
+    M404F__forward["FFT 512"]
+    M404F__line["SPECTRUM DELAY LINE"]
+    M404F__accumulate(("MULTIPLY AND SUM"))
+    M404F__inverse["INVERSE FFT"]
+    M404F__report>"DELAY SCREEN"]
+    M404F__post[/"DRIVE OUT AND TRIM"\]
+    M404F__output(["FILTERED FLOW"])
+    M404F__input --> M404F__rack
+    M404F__rack --> M404F__pre
+    M404F__pre --> M404F__in
+    M404F__in --> M404F__frame
+    M404F__frame --> M404F__forward
+    M404F__forward --> M404F__line
+    M404F__line --> M404F__accumulate
+    M404F__accumulate --> M404F__inverse
+    M404F__inverse --> M404F__post
+    M404F__post --> M404F__output
+    M404F__rack --> M404F__output
+    M404F__in --> M404F__post
+    M404F__designer -.-> M404F__coefficient_gain
+    M404F__coefficient_gain -.-> M404F__partitions
+    M404F__coefficient_gain -.-> M404F__report
+    M404F__partitions -.-> M404F__accumulate
+```
+
+<!-- /made:blocks -->
+
 <!-- made:top -->
 | Module | What it does | Live module | Archive document | Core code |
 |---|---|---|---|---|

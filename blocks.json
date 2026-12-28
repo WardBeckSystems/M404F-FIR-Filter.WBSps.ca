@@ -1,0 +1,203 @@
+{
+ "format": 1,
+ "devices": [
+  {
+   "device": "M404F",
+   "title": "FIR Filter",
+   "plugin": "racks",
+   "source": [
+    "rust/src/lib.rs",
+    "rust/src/wav.rs"
+   ],
+   "blocks": [
+    {
+     "id": "input",
+     "label": "RECEIVER",
+     "role": "input",
+     "does": "The source flow, 1 to 64 channels, read by the Tap racks worker (apps/racks)"
+    },
+    {
+     "id": "rack",
+     "label": "RACK ON",
+     "role": "switch",
+     "does": "Audio pass-through (host: Audio Tap racks)",
+     "parameters": [
+      "racks/m404f/on"
+     ]
+    },
+    {
+     "id": "pre",
+     "label": "PRE GAIN AND DRIVE",
+     "role": "gain",
+     "does": "Host preamp: gain -20 to +40 dB, then soft clip tanh(k x)/tanh(k), k = drive/10 (Plugin-Core inserts/src/lib.rs)",
+     "parameters": [
+      "racks/m404f/pre_gain_db",
+      "racks/m404f/pre_drive"
+     ]
+    },
+    {
+     "id": "in",
+     "label": "IN",
+     "role": "switch",
+     "does": "IN out: straight through with no latency",
+     "parameters": [
+      "racks/m404f/insert"
+     ]
+    },
+    {
+     "id": "designer",
+     "label": "COEFFICIENT SOURCE",
+     "role": "control",
+     "does": "Windowed sinc low or high pass (Kaiser beta 0 to 14, 15 to 16383 taps, 10 Hz to 22 kHz), or imported text or WAV up to 16384 taps",
+     "parameters": [
+      "racks/m404f/hz",
+      "racks/m404f/taps",
+      "racks/m404f/beta"
+     ]
+    },
+    {
+     "id": "coefficient_gain",
+     "label": "COEFFICIENT GAIN",
+     "role": "gain",
+     "does": "-24 to +24 dB on the coefficients",
+     "parameters": [
+      "racks/m404f/gain_db"
+     ]
+    },
+    {
+     "id": "partitions",
+     "label": "RESPONSE PARTITIONS",
+     "role": "store",
+     "does": "Coefficients cut in parts of 256, each padded and transformed (512 point FFT, f64)"
+    },
+    {
+     "id": "frame",
+     "label": "INPUT BLOCKS",
+     "role": "delay",
+     "does": "The last two blocks of 256 input samples per channel"
+    },
+    {
+     "id": "forward",
+     "label": "FFT 512",
+     "role": "processor",
+     "does": "Forward transform once per 256 samples"
+    },
+    {
+     "id": "line",
+     "label": "SPECTRUM DELAY LINE",
+     "role": "delay",
+     "does": "Ring of input spectra, one per partition"
+    },
+    {
+     "id": "accumulate",
+     "label": "MULTIPLY AND SUM",
+     "role": "mixer",
+     "does": "Sum over partitions of response spectrum x past input spectrum"
+    },
+    {
+     "id": "inverse",
+     "label": "INVERSE FFT",
+     "role": "processor",
+     "does": "Overlap-save: the last 256 samples are kept; latency 256 samples"
+    },
+    {
+     "id": "report",
+     "label": "DELAY SCREEN",
+     "role": "meter",
+     "does": "Taps running, convolution latency (256 samples) and the filter's own delay",
+     "parameters": [
+      "racks/m404f/running",
+      "racks/m404f/latency_ms",
+      "racks/m404f/delay_ms"
+     ]
+    },
+    {
+     "id": "post",
+     "label": "DRIVE OUT AND TRIM",
+     "role": "gain",
+     "does": "Host output stage: soft clip (drive 0 to 100 percent), then -20 to +20 dB (Plugin-Core inserts/src/lib.rs)",
+     "parameters": [
+      "racks/m404f/out_drive",
+      "racks/m404f/out_db"
+     ]
+    },
+    {
+     "id": "output",
+     "label": "FILTERED FLOW",
+     "role": "output",
+     "does": "The output flow of the module"
+    }
+   ],
+   "connections": [
+    [
+     "input",
+     "rack"
+    ],
+    [
+     "rack",
+     "pre"
+    ],
+    [
+     "pre",
+     "in"
+    ],
+    [
+     "in",
+     "frame"
+    ],
+    [
+     "frame",
+     "forward"
+    ],
+    [
+     "forward",
+     "line"
+    ],
+    [
+     "line",
+     "accumulate"
+    ],
+    [
+     "accumulate",
+     "inverse"
+    ],
+    [
+     "inverse",
+     "post"
+    ],
+    [
+     "post",
+     "output"
+    ],
+    [
+     "rack",
+     "output"
+    ],
+    [
+     "in",
+     "post"
+    ],
+    [
+     "designer",
+     "coefficient_gain",
+     "control"
+    ],
+    [
+     "coefficient_gain",
+     "partitions",
+     "control"
+    ],
+    [
+     "coefficient_gain",
+     "report",
+     "control"
+    ],
+    [
+     "partitions",
+     "accumulate",
+     "control"
+    ]
+   ]
+  }
+ ]
+}
