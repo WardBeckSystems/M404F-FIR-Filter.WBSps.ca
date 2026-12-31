@@ -30,12 +30,40 @@
       "resources": [
         "ResourceList",
         "DeviceInfo",
-        "State",
+        "X-State",
+        "X-ParameterList",
+        "X-Blocks",
         "X-Blocks"
       ],
       "parameters": [
         {
+          "path": "inputs/racks/mNf-read-N/source",
+          "group": "input",
+          "kind": "text"
+        },
+        {
+          "path": "inputs/racks/mNf-read-N/state",
+          "group": "input",
+          "kind": "enum",
+          "options": [
+            "null",
+            "connected",
+            "silent",
+            "active"
+          ]
+        },
+        {
+          "path": "inputs/racks/mNf-read-N/level_db",
+          "group": "input",
+          "kind": "number",
+          "min": -120.0,
+          "max": 24.0,
+          "step": 1.0,
+          "unit": "dB"
+        },
+        {
           "path": "racks/m404f/beta",
+          "group": "parameter",
           "kind": "number",
           "min": 0.0,
           "max": 14.0,
@@ -44,12 +72,14 @@
         },
         {
           "path": "racks/m404f/delay_ms",
+          "group": "parameter",
           "kind": "number",
           "step": 0.0,
           "unit": "ms"
         },
         {
           "path": "racks/m404f/gain_db",
+          "group": "parameter",
           "kind": "number",
           "min": -24.0,
           "max": 24.0,
@@ -58,6 +88,7 @@
         },
         {
           "path": "racks/m404f/hz",
+          "group": "parameter",
           "kind": "number",
           "min": 10.0,
           "max": 22000.0,
@@ -66,20 +97,24 @@
         },
         {
           "path": "racks/m404f/insert",
+          "group": "parameter",
           "kind": "bool"
         },
         {
           "path": "racks/m404f/latency_ms",
+          "group": "parameter",
           "kind": "number",
           "step": 0.0,
           "unit": "ms"
         },
         {
           "path": "racks/m404f/on",
+          "group": "parameter",
           "kind": "bool"
         },
         {
           "path": "racks/m404f/out_db",
+          "group": "parameter",
           "kind": "number",
           "min": -20.0,
           "max": 20.0,
@@ -88,6 +123,7 @@
         },
         {
           "path": "racks/m404f/out_drive",
+          "group": "parameter",
           "kind": "number",
           "min": 0.0,
           "max": 100.0,
@@ -96,6 +132,7 @@
         },
         {
           "path": "racks/m404f/pre_drive",
+          "group": "parameter",
           "kind": "number",
           "min": 0.0,
           "max": 100.0,
@@ -104,6 +141,7 @@
         },
         {
           "path": "racks/m404f/pre_gain_db",
+          "group": "parameter",
           "kind": "number",
           "min": -20.0,
           "max": 40.0,
@@ -112,12 +150,14 @@
         },
         {
           "path": "racks/m404f/running",
+          "group": "parameter",
           "kind": "number",
           "step": 0.0,
           "unit": ""
         },
         {
           "path": "racks/m404f/taps",
+          "group": "parameter",
           "kind": "number",
           "min": 15.0,
           "max": 16383.0,
@@ -126,6 +166,7 @@
         },
         {
           "path": "racks/m404f/type",
+          "group": "parameter",
           "kind": "enum",
           "options": [
             "lp",
