@@ -334,6 +334,10 @@ impl M404F {
             if impulse_response.is_empty() || impulse_response.len() > MAXIMUM_TAPS {
                 return Err(format!("an import is 1 … {MAXIMUM_TAPS} coefficients (this one {})", impulse_response.len()));
             }
+            // "NaN" (not a number) and "inf" read as numbers. One of them in the filter makes its output no audio at all.
+            if impulse_response.iter().any(|coefficient| !coefficient.is_finite()) {
+                return Err("an import with a coefficient that is not a number".into());
+            }
             if changes.get("type").is_none() {
                 kind = Kind::Import;
             }
@@ -385,6 +389,18 @@ mod tests {
     /// Gives the direct convolution of `input` with `response`, f64. Why: the known answer.
     fn direct(input: &[f32], response: &[f64]) -> Vec<f64> {
         (0..input.len()).map(|sample_index| response.iter().enumerate().take(sample_index + 1).map(|(tap, coefficient)| coefficient * input[sample_index - tap] as f64).sum()).collect()
+    }
+
+    /// "NaN" (not a number) and "inf" are not coefficients: the filter keeps what it had.
+    #[test]
+    fn an_import_with_no_number_in_it_is_refused() {
+        let mut filter = M404F::new();
+        let set = |filter: &mut M404F, changes: Value| filter.set(changes.as_object().unwrap());
+        set(&mut filter, json!({"coefs": "0.5 0.25"})).unwrap();
+        for text in ["NaN", "0.5 inf", "1e999"] {
+            assert!(set(&mut filter, json!({"coefs": text})).is_err(), "{text}");
+        }
+        assert_eq!(filter.imported, [0.5, 0.25]);
     }
 
     /// The issue's known answer: the output equals the direct convolution, BLOCK samples late, to −120 decibels of its
