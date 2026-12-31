@@ -122,6 +122,9 @@ pub struct M404F {
     pub gain_decibels: f64,
     /// the imported coefficients (kept as given; `kind` Import runs them)
     imported: Vec<f64>,
+    /// The text of `imported`, made at the import. Why: `settings` runs under the lock of the audio thread, and the text of
+    /// 16384 coefficients takes milliseconds to make.
+    imported_text: String,
     /// the name of the import (a file name), for the screen
     pub name: String,
     rate: u32,
@@ -154,6 +157,11 @@ fn number(key: &str, value: &Value, lowest: f64, highest: f64) -> Result<f64, St
     }
 }
 
+/// Gives the text of `coefficients`, one space between two. Each number reads back as the same one.
+fn text_of(coefficients: &[f64]) -> String {
+    coefficients.iter().map(|coefficient| format!("{coefficient:e}")).collect::<Vec<_>>().join(" ")
+}
+
 impl M404F {
     /// Makes a linear-phase low pass at 20 kilohertz, 255 taps, Kaiser β 8, IN. Why: put on a flow it changes only the
     /// top of the band (and adds its latency, reported).
@@ -162,7 +170,7 @@ impl M404F {
         let (forward, inverse) = (planner.plan_fft_forward(TRANSFORM_LENGTH), planner.plan_fft_inverse(TRANSFORM_LENGTH));
         let scratch_length = forward.get_inplace_scratch_len().max(inverse.get_inplace_scratch_len());
         M404F {
-            on: true, kind: Kind::LowPass, corner_frequency: 20000.0, taps: 255, beta: 8.0, gain_decibels: 0.0, imported: Vec::new(), name: String::new(),
+            on: true, kind: Kind::LowPass, corner_frequency: 20000.0, taps: 255, beta: 8.0, gain_decibels: 0.0, imported: Vec::new(), imported_text: String::new(), name: String::new(),
             rate: 0, impulse_response: Vec::new(), response: Response { parts: Vec::new() }, channels: Vec::new(), fill: 0,
             forward, inverse, buffer: vec![Complex64::default(); TRANSFORM_LENGTH], accumulator: vec![Complex64::default(); TRANSFORM_LENGTH], scratch: vec![Complex64::default(); scratch_length],
         }
@@ -298,7 +306,7 @@ impl M404F {
         let mut settings = json!({"insert": self.on, "type": self.kind.word(), "hz": self.corner_frequency, "taps": self.taps, "beta": self.beta, "gain_db": self.gain_decibels, "name": self.name,
             "running": self.impulse_response.len(), "latency_ms": milliseconds_of(self.latency()), "delay_ms": milliseconds_of(self.group_delay())});
         if self.kind == Kind::Import {
-            settings["coefs"] = json!(self.imported.iter().map(|coefficient| format!("{coefficient:e}")).collect::<Vec<_>>().join(" "));
+            settings["coefs"] = json!(self.imported_text);
         }
         settings
     }
@@ -337,6 +345,7 @@ impl M404F {
             if changes.get("type").is_none() {
                 kind = Kind::Import;
             }
+            self.imported_text = text_of(&impulse_response);
             self.imported = impulse_response;
         }
         (self.on, self.kind, self.corner_frequency, self.taps, self.beta, self.gain_decibels, self.name) = (on, kind, corner_frequency, taps, beta, gain, name);
@@ -385,6 +394,26 @@ mod tests {
     /// Gives the direct convolution of `input` with `response`, f64. Why: the known answer.
     fn direct(input: &[f32], response: &[f64]) -> Vec<f64> {
         (0..input.len()).map(|sample_index| response.iter().enumerate().take(sample_index + 1).map(|(tap, coefficient)| coefficient * input[sample_index - tap] as f64).sum()).collect()
+    }
+
+    /// The settings of an import give the text that the import made, also after a refused import, and it reads back as the
+    /// same coefficients.
+    #[test]
+    fn an_import_keeps_its_text() {
+        let mut filter = M404F::new();
+        assert!(filter.settings().get("coefs").is_none(), "a designed filter has no text");
+        filter.set(json!({"coefs": "0.5\n-1.25e-3, 0.1"}).as_object().unwrap()).unwrap();
+        assert_eq!(filter.settings()["coefs"], json!("5e-1 -1.25e-3 1e-1"));
+        assert!(filter.set(json!({"coefs": "0.5 word"}).as_object().unwrap()).is_err());
+        assert!(filter.set(json!({"coefs": "0.75", "hz": 1.0}).as_object().unwrap()).is_err());
+        assert_eq!(filter.settings()["coefs"], json!("5e-1 -1.25e-3 1e-1"), "a refused change changes nothing");
+        filter.set(json!({"type": "lp"}).as_object().unwrap()).unwrap();
+        assert!(filter.settings().get("coefs").is_none());
+        filter.set(json!({"type": "import"}).as_object().unwrap()).unwrap();
+        assert_eq!(filter.settings()["coefs"], json!("5e-1 -1.25e-3 1e-1"), "it is kept while another source runs");
+        let mut again = M404F::new();
+        again.set(json!({"coefs": filter.settings()["coefs"]}).as_object().unwrap()).unwrap();
+        assert_eq!(again.imported, filter.imported);
     }
 
     /// The issue's known answer: the output equals the direct convolution, BLOCK samples late, to −120 decibels of its
