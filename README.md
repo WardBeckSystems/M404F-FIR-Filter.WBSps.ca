@@ -105,7 +105,7 @@ the file. More taps make a steeper cut and a longer delay. The screen shows only
 | TAPS | 15 … 16383 (odd: a linear-phase high pass needs a centre tap) |
 | β | the Kaiser window: 0 (sharp corner, ripple) … 14 (deep stop band) |
 | GAIN | −24 … +24 dB |
-| IMPORT | coefficients from a file: text (a number a line, or a row apart by spaces / commas; `#` a comment) or a WAV (its first channel; PCM 16 / 24 / 32 or float 32 / 64) |
+| IMPORT | coefficients from a file: text (a number a line, or a row apart by spaces / commas; `#` a comment) or a WAV, RF64 or BW64 file (its first channel; PCM 16 / 24 / 32 or float 32 / 64) |
 | FIR | in / out (the `insert` setting; out: straight through, no latency) |
 
 Out flow `<source>.Filtered`.

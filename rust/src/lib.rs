@@ -480,6 +480,20 @@ mod tests {
         filter.set(json!({"wav": wav::tests_base64(&wav), "name": "ROOM.WAV"}).as_object().unwrap()).unwrap();
         assert_eq!(filter.kind, Kind::Import);
         assert_eq!(filter.settings()["name"], json!("ROOM.WAV"));
+        // The same file in the two forms that can pass 4 gigabytes: the size of the data is in the `ds64` chunk.
+        for form in [b"RF64", b"BW64"] {
+            let mut long = form.to_vec();
+            long.extend_from_slice(b"\xff\xff\xff\xffWAVEds64\x1c\0\0\0");
+            for number in [(wav.len() + 28) as u64, data.len() as u64, 5] {
+                long.extend_from_slice(&number.to_le_bytes());
+            }
+            long.extend_from_slice(&[0; 4]);
+            long.extend_from_slice(&wav[12..40]);
+            long.extend_from_slice(&[0xff; 4]);
+            long.extend_from_slice(&data);
+            long.extend_from_slice(b"LIST\x02\0\0\0ab");
+            assert_eq!(parse_wav(&long).unwrap(), got);
+        }
     }
 
     /// Settings round-trip (an import too, by its `coefs`); a wrong control or too many taps changes nothing.

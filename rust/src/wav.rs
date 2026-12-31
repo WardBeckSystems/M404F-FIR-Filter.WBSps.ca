@@ -25,23 +25,30 @@ fn little_endian(bytes: &[u8]) -> u32 {
 }
 
 /// Gives the first channel of a WAV file as coefficients: PCM (Pulse-Code Modulation) 16 / 24 / 32 bit (scaled to ±1) or float 32 / 64.
-/// Why: an impulse response is often a WAV file.
+/// Why: an impulse response is often a WAV file. RF64 and BW64 are the forms of a WAV file that can pass 4 gigabytes; some
+/// programs write them for short files too.
 pub fn parse_wav(bytes: &[u8]) -> Result<Vec<f64>, String> {
-    if bytes.len() < 12 || &bytes[0..4] != b"RIFF" || &bytes[8..12] != b"WAVE" {
+    if bytes.len() < 12 || !matches!(&bytes[0..4], b"RIFF" | b"RF64" | b"BW64") || &bytes[8..12] != b"WAVE" {
         return Err("not a WAV file".into());
     }
     let (mut format, mut data): (Option<(u32, usize, usize)>, Option<&[u8]>) = (None, None);
+    let mut long_size = None;
     let mut at = 12;
     while at + 8 <= bytes.len() {
         let id = &bytes[at..at + 4];
-        let length = little_endian(&bytes[at + 4..at + 8]) as usize;
-        let body = &bytes[at + 8..(at + 8 + length).min(bytes.len())];
+        let stated = little_endian(&bytes[at + 4..at + 8]);
+        // The largest 32-bit size says that the size is in the `ds64` chunk.
+        let stated = if stated == u32::MAX { long_size.unwrap_or(u64::MAX) } else { u64::from(stated) };
+        let length = stated.min((bytes.len() - at - 8) as u64) as usize;
+        let body = &bytes[at + 8..at + 8 + length];
         if id == b"fmt " && body.len() >= 16 {
             let mut tag = little_endian(&body[0..2]);
             if tag == 0xFFFE && body.len() >= 26 {
                 tag = little_endian(&body[24..26]); // the extensible format's sub format
             }
             format = Some((tag, little_endian(&body[2..4]) as usize, little_endian(&body[14..16]) as usize));
+        } else if id == b"ds64" && body.len() >= 16 {
+            long_size = Some(u64::from(little_endian(&body[8..12])) | u64::from(little_endian(&body[12..16])) << 32);
         } else if id == b"data" {
             data = Some(body);
         }
