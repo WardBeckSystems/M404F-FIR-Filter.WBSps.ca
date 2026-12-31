@@ -1,0 +1,120 @@
+{
+  "modules": [
+    {
+      "model": "M404F",
+      "name": "FIR Filter",
+      "purpose": "The M404F cuts the high or the low tones and keeps the timing of all tones the same. It can also run a filter from a file. FIR (finite impulse response) is the kind of filter that a list of numbers describes.",
+      "works": "The Audio Tap runs the M404F as an insert on one flow of 1 to 64 channels. The result goes into a new flow, named after the source with .Filtered at the end; the source flow does not change. TYPE selects a low pass, a high pass or the imported file. The filter makes the sound late: 256 samples, and half of the filter length more. The screen shows this time.",
+      "controls": [
+        {
+          "name": "RECEIVER",
+          "does": "Selects the flow that the module takes. The drawer also shows the name of the output flow, which ends in .Filtered, and the level bars. The IN bars are above and the OUT bars are below, one bar for each channel.",
+          "where": "In the drawer under the bottom screw"
+        },
+        {
+          "name": "Screen",
+          "does": "Shows the type with the number of taps, or the name of the import. The second line shows how late the output is, in ms.",
+          "match": [
+            ".fir-screen"
+          ]
+        },
+        {
+          "name": "TYPE",
+          "does": "Selects the filter: LP cuts the high tones, HP cuts the low tones, IMP uses the imported file. It starts at LP.",
+          "match": [
+            "type"
+          ]
+        },
+        {
+          "name": "β",
+          "does": "Sets the shape of the filter edge, from 0 to 14. It starts at 8. A higher value lets less through beside the band, with a slower edge.",
+          "match": [
+            "beta"
+          ]
+        },
+        {
+          "name": "FREQ",
+          "does": "Sets the frequency of the cut, from 10 Hz to 22 kHz. It starts at 20 kHz. The level there is 6 dB lower.",
+          "match": [
+            "hz"
+          ]
+        },
+        {
+          "name": "TAPS",
+          "does": "Sets the length of the filter, from 15 to 16383. It starts at 255. More taps make a steeper cut and a longer delay.",
+          "match": [
+            "taps"
+          ]
+        },
+        {
+          "name": "GAIN",
+          "does": "Sets the gain of the filter, from −24 to +24 dB. It starts at 0 dB.",
+          "match": [
+            "gain_db"
+          ]
+        },
+        {
+          "name": "IMPORT",
+          "does": "Opens a file with a filter, as text or as WAV. It takes up to 16384 values. A WAV file gives its first channel.",
+          "match": [
+            ".fir-import"
+          ]
+        },
+        {
+          "name": "FIR",
+          "does": "The red key puts the module in or out. It starts in, and its lamp lights. When it is out, the sound goes straight through.",
+          "match": [
+            "insert"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "cut the high tones with a steep edge",
+          "steps": [
+            "Push the bottom screw, pick the source at RECEIVER, then push the screw again.",
+            "Push FIR until its lamp lights.",
+            "Set TYPE to LP.",
+            "Turn FREQ to the highest tone that must pass.",
+            "Turn TAPS up until the cut is steep enough.",
+            "Read the delay on the screen."
+          ],
+          "result": "The tones above FREQ are gone, and the screen shows how late the output is."
+        },
+        {
+          "title": "use a filter from a file",
+          "steps": [
+            "Push the bottom screw, pick the source at RECEIVER, then push the screw again.",
+            "Push IMPORT and pick the file.",
+            "Look that the screen shows the name of the file.",
+            "Turn GAIN until the level is correct.",
+            "At an M470W, pick the .Filtered flow at HEADPHONE and push LISTEN."
+          ],
+          "result": "TYPE stands at IMP, and the .Filtered flow has the sound of the imported filter."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The sound is late against other sources.",
+          "cause": "A long filter needs time.",
+          "remedy": "Turn TAPS down, or delay the other sources by the time on the screen."
+        },
+        {
+          "sign": "TYPE is at IMP, but the sound does not change.",
+          "cause": "No file is imported.",
+          "remedy": "Push IMPORT and pick a file."
+        },
+        {
+          "sign": "The low tones are not cut well with HP.",
+          "cause": "The filter is too short for a low frequency.",
+          "remedy": "Turn TAPS up."
+        },
+        {
+          "sign": "The face is dark and nothing moves.",
+          "cause": "The Audio Tap does not run on this computer.",
+          "remedy": "Start the Ward-Beck Audio Tap."
+        }
+      ]
+    }
+  ]
+}

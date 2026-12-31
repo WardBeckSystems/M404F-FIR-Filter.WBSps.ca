@@ -58,6 +58,66 @@ finite impulse response (FIR) up to 16384 taps on a flow (1 … 64 channels), ru
 It makes a linear-phase high pass or low pass, which turns no phase. It also runs your own coefficients, for example the
 measured correction of a loudspeaker or a room.
 
+## Manual
+
+<!-- made:manual -->
+The same manual is in the console: put the pointer on the module and press **?**.
+
+### M404F FIR Filter
+
+#### What it is for
+
+The M404F cuts the high or the low tones and keeps the timing of all tones the same. It can also run a filter from a file. FIR (finite impulse response) is the kind of filter that a list of numbers describes.
+
+#### How it works
+
+The Audio Tap runs the M404F as an insert on one flow of 1 to 64 channels. The result goes into a new flow, named after the source with .Filtered at the end; the source flow does not change. TYPE selects a low pass, a high pass or the imported file. The filter makes the sound late: 256 samples, and half of the filter length more. The screen shows this time.
+
+#### On the face
+
+| No. | Control | What it does |
+|---|---|---|
+| 1 | **RECEIVER** | In the drawer under the bottom screw. Selects the flow that the module takes. The drawer also shows the name of the output flow, which ends in .Filtered, and the level bars. The IN bars are above and the OUT bars are below, one bar for each channel. |
+| 2 | **Screen** | Shows the type with the number of taps, or the name of the import. The second line shows how late the output is, in ms. |
+| 3 | **TYPE** | Selects the filter: LP cuts the high tones, HP cuts the low tones, IMP uses the imported file. It starts at LP. |
+| 4 | **β** | Sets the shape of the filter edge, from 0 to 14. It starts at 8. A higher value lets less through beside the band, with a slower edge. |
+| 5 | **FREQ** | Sets the frequency of the cut, from 10 Hz to 22 kHz. It starts at 20 kHz. The level there is 6 dB lower. |
+| 6 | **TAPS** | Sets the length of the filter, from 15 to 16383. It starts at 255. More taps make a steeper cut and a longer delay. |
+| 7 | **GAIN** | Sets the gain of the filter, from −24 to +24 dB. It starts at 0 dB. |
+| 8 | **IMPORT** | Opens a file with a filter, as text or as WAV. It takes up to 16384 values. A WAV file gives its first channel. |
+| 9 | **FIR** | The red key puts the module in or out. It starts in, and its lamp lights. When it is out, the sound goes straight through. |
+
+#### How to cut the high tones with a steep edge
+
+1. Push the bottom screw, pick the source at RECEIVER, then push the screw again.
+2. Push FIR until its lamp lights.
+3. Set TYPE to LP.
+4. Turn FREQ to the highest tone that must pass.
+5. Turn TAPS up until the cut is steep enough.
+6. Read the delay on the screen.
+
+**Result:** The tones above FREQ are gone, and the screen shows how late the output is.
+
+#### How to use a filter from a file
+
+1. Push the bottom screw, pick the source at RECEIVER, then push the screw again.
+2. Push IMPORT and pick the file.
+3. Look that the screen shows the name of the file.
+4. Turn GAIN until the level is correct.
+5. At an M470W, pick the .Filtered flow at HEADPHONE and push LISTEN.
+
+**Result:** TYPE stands at IMP, and the .Filtered flow has the sound of the imported filter.
+
+#### If something is wrong
+
+| What you see or hear | Why | What to do |
+|---|---|---|
+| The sound is late against other sources. | A long filter needs time. | Turn TAPS down, or delay the other sources by the time on the screen. |
+| TYPE is at IMP, but the sound does not change. | No file is imported. | Push IMPORT and pick a file. |
+| The low tones are not cut well with HP. | The filter is too short for a low frequency. | Turn TAPS up. |
+| The face is dark and nothing moves. | The Audio Tap does not run on this computer. | Start the Ward-Beck Audio Tap. |
+<!-- /made:manual -->
+
 ## Front
 
 <!-- made:front -->
